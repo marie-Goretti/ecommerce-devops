@@ -1,0 +1,21 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Environment variables (JAMAIS commit ça !)
+.env
+.env.local
+.env.production
+
+# Build
+dist/
+build/
+
+# OS
+.DS_Store
+*.log
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
