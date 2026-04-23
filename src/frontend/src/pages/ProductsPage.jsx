@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import apiClient from '../api/client';
+import ProductCard from '../components/ProductCard';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
@@ -54,19 +54,9 @@ export default function ProductsPage() {
       </div>
 
       {/* Grille de produits */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '30px', marginTop: '20px' }}>
         {products.map(product => (
-          <Link key={product.id} to={`/products/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '8px' }}>
-              {product.imageUrl && (
-                <img src={product.imageUrl} alt={product.name} style={{ width: '100%', height: '200px', objectFit: 'cover' }} />
-              )}
-              <h3>{product.name}</h3>
-              <p style={{ color: '#666' }}>{product.category}</p>
-              <p style={{ fontWeight: 'bold', fontSize: '1.2em' }}>{product.price} €</p>
-              <p>Stock : {product.stock}</p>
-            </div>
-          </Link>
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
     </div>
