@@ -1,0 +1,40 @@
+# ===== STAGE 1: Build =====
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Copier UNIQUEMENT les fichiers de dépendances d'abord
+# (optimisation du cache Docker : si package.json ne change pas,
+#  cette étape est mise en cache et re-exécutée)
+COPY src/backend/package*.json ./
+
+RUN npm ci --only=production
+
+# ===== STAGE 2: Runtime =====
+FROM node:18-alpine AS runtime
+
+# Installer dumb-init pour gérer correctement les signaux Linux
+RUN apk add --no-cache dumb-init
+
+# Créer un utilisateur non-root (sécurité !)
+RUN addgroup -g 1001 -S nodejs && adduser -S nodeuser -u 1001
+
+WORKDIR /app
+
+# Copier les node_modules du stage build
+COPY --from=builder --chown=nodeuser:nodejs /app/node_modules ./node_modules
+
+# Copier le code source
+COPY --chown=nodeuser:nodejs src/backend/ .
+
+# Switcher vers l'utilisateur non-root
+USER nodeuser
+
+EXPOSE 3000
+
+# Healthcheck : Docker vérifie que le container est en bonne santé
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3000/api/health', r => r.statusCode === 200 ? process.exit(0) : process.exit(1))"
+
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "server.js"]
