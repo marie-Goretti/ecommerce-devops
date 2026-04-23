@@ -27,3 +27,7 @@ app.use((req, res) => {
 });
 
 module.exports = app;
+
+const { metricsMiddleware, getMetrics } = require('./middlewares/metrics');
+app.use(metricsMiddleware);
+app.get('/api/metrics', getMetrics);  // En prod, protéger cet endpoint !
